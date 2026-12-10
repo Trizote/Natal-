@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Entrega Especial de Natal 2026 — Caixa 3D Interativa">
+    <title>Polo Norte VIP | Entrega de Natal 2026</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="snow-layer" aria-hidden="true"></div>
+
+    <header class="main-header">
+        <nav class="top-nav" aria-label="Navegação do Portal">
+            <span class="brand-badge">POLO NORTE VIP &bull; 2026</span>
+            <span class="status-indicator" id="system-status">Aguardando Login</span>
+        </nav>
+        <h1>Entrega Especial de Feliz Natal</h1>
+        <p class="subtitle">Acesse sua credencial individual para destravar sua caixa de presente em 3D.</p>
+    </header>
+
+    <main class="container">
+        <section id="devtools-guard-banner" class="glass-card devtools-guard hidden" role="alert" aria-live="assertive">
+            <h3>RADAR ANTI-BURLA DO POLO NORTE</h3>
+            <p id="devtools-guard-text">Inspetor detectado! Feche o F12 para continuar a entrega de Natal sem interferência dos duendes.</p>
+        </section>
+
+        <section id="login-section" class="glass-card login-section" aria-labelledby="login-title">
+            <div class="section-kicker">ACESSO RESTRITO</div>
+            <h2 id="login-title">Identificação do Destinatário</h2>
+            <p class="login-helper">As credenciais liberam exclusivamente em 25/12/2026 a partir das 00:00 (horário de Brasília).</p>
+            <p id="schedule-status" class="schedule-status" role="note"></p>
+
+            <form id="credential-login-form" novalidate>
+                <div class="input-group">
+                    <label for="login-username">Usuário</label>
+                    <input
+                        type="text"
+                        id="login-username"
+                        name="username"
+                        placeholder="Ex: lucy ou giovanne"
+                        maxlength="30"
+                        required
+                        autocomplete="username"
+                    >
+                </div>
+
+                <div class="input-group">
+                    <label for="login-password">Senha</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        name="password"
+                        placeholder="Digite sua senha"
+                        maxlength="30"
+                        required
+                        autocomplete="current-password"
+                    >
+                </div>
+
+                <button type="submit" id="btn-login" class="btn-primary">
+                    Abrir Meu Pacote de Natal
+                </button>
+            </form>
+
+            <div id="login-feedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+        </section>
+
+        <section id="gift-section" class="glass-card gift-section hidden" aria-labelledby="gift-title">
+            <div class="session-bar">
+                <span id="active-user-badge" class="session-badge"></span>
+                <button type="button" id="btn-logout" class="btn-secondary">Trocar Conta</button>
+            </div>
+
+            <article class="gift-card">
+                <header class="card-header">
+                    <div>
+                        <span class="stamp">ENTREGA GARANTIDA</span>
+                        <h2 id="gift-title">Caixa de Presente Exclusiva</h2>
+                    </div>
+                </header>
+
+                <p id="gift-greeting" class="gift-greeting"></p>
+
+                <div id="closed-gift-stage" class="closed-gift-stage">
+                    <button
+                        type="button"
+                        id="btn-open-box"
+                        class="gift-3d-trigger"
+                        aria-label="Abrir caixa de presente 3D de Natal"
+                    >
+                        <div class="stage-spotlight" aria-hidden="true"></div>
+                        <div class="box-burst-glow" id="box-burst-glow" aria-hidden="true"></div>
+
+                        <div class="gift-3d-scene" aria-hidden="true">
+                            <div class="gift-3d-cube" id="gift-3d-cube">
+                                <div class="cube-face cube-front">
+                                    <span class="ribbon-band-v"></span>
+                                    <span class="ribbon-band-h"></span>
+                                    <span class="gift-seal">2026</span>
+                                </div>
+                                <div class="cube-face cube-back">
+                                    <span class="ribbon-band-v"></span>
+                                    <span class="ribbon-band-h"></span>
+                                </div>
+                                <div class="cube-face cube-right">
+                                    <span class="ribbon-band-v"></span>
+                                    <span class="ribbon-band-h"></span>
+                                </div>
+                                <div class="cube-face cube-left">
+                                    <span class="ribbon-band-v"></span>
+                                    <span class="ribbon-band-h"></span>
+                                </div>
+                                <div class="cube-face cube-bottom"></div>
+                                <div class="cube-interior-glow"></div>
+
+                                <div class="gift-3d-lid" id="gift-3d-lid">
+                                    <div class="lid-face lid-top">
+                                        <span class="lid-ribbon-v"></span>
+                                        <span class="lid-ribbon-h"></span>
+                                        <div class="luxury-bow">
+                                            <span class="bow-loop bow-left"></span>
+                                            <span class="bow-loop bow-right"></span>
+                                            <span class="bow-tail tail-left"></span>
+                                            <span class="bow-tail tail-right"></span>
+                                            <span class="bow-center"></span>
+                                        </div>
+                                    </div>
+                                    <div class="lid-face lid-front">
+                                        <span class="lid-trim"></span>
+                                    </div>
+                                    <div class="lid-face lid-back">
+                                        <span class="lid-trim"></span>
+                                    </div>
+                                    <div class="lid-face lid-right">
+                                        <span class="lid-trim"></span>
+                                    </div>
+                                    <div class="lid-face lid-left">
+                                        <span class="lid-trim"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="gift-floor-shadow" aria-hidden="true"></div>
+                        <span class="gift-cta-label" id="gift-cta-label">Toque na Caixa para Desembrulhar</span>
+                    </button>
+                </div>
+
+                <div id="opened-gift-stage" class="opened-gift-stage hidden">
+                    <div class="prize-showcase">
+                        <span id="prize-badge" class="prize-badge"></span>
+                        <div class="prize-medallion" aria-hidden="true">
+                            <span id="prize-icon" class="prize-icon"></span>
+                        </div>
+                        <h3 id="prize-title" class="prize-title"></h3>
+                        <p id="prize-description" class="prize-description"></p>
+
+                        <button type="button" id="btn-claim-prize" class="btn-claim">
+                            Resgatar Presente
+                        </button>
+                    </div>
+
+                    <div id="troll-outcome" class="troll-outcome hidden" role="alert" aria-live="assertive">
+                        <span class="troll-tag">AVISO DO POLO NORTE</span>
+                        <h4 id="troll-headline" class="troll-headline"></h4>
+                        <p id="troll-message" class="troll-message"></p>
+                        <p id="follow-up-punchline" class="follow-up-punchline">Acho que eu iria fazer isso...</p>
+
+                        <div class="pix-trap-zone" id="pix-trap-zone">
+                            <p class="pix-trap-label">Bônus extra de Natal liberado (se você conseguir clicar):</p>
+                            <button type="button" id="btn-runaway-pix" class="btn-runaway-pix">
+                                Resgatar PIX de R$ 500,00 💸
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <aside class="glass-card security-notice" aria-label="Aviso de Entrega">
+            <h3>Garantia dos Duendes</h3>
+            <p>Pacote lacrado com fita dourada de alta resistência. O acesso só abre no dia 25 de dezembro de 2026 à 00:00.</p>
+        </aside>
+    </main>
+
+    <footer class="main-footer">
+        <p>&copy; 2026 Polo Norte VIP &mdash; Feliz Natal para quem merece (e para quem não merece também).</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
