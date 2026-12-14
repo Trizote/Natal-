@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Entrega Especial de Natal 2026 — Caixa 3D Interativa">
+    <meta name="description" content="Entrega Especial de Natal 2026 — Trenó do Papai Noel, Mini-Game e Caixa 3D Interativa">
     <title>Polo Norte VIP | Entrega de Natal 2026</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -11,12 +11,14 @@
     <div class="snow-layer" aria-hidden="true"></div>
 
     <header class="main-header">
-        <nav class="top-nav" aria-label="Navegação do Portal">
-            <span class="brand-badge">POLO NORTE VIP &bull; 2026</span>
-            <span class="status-indicator" id="system-status">Aguardando Login</span>
-        </nav>
-        <h1>Entrega Especial de Feliz Natal</h1>
-        <p class="subtitle">Acesse sua credencial individual para destravar sua caixa de presente em 3D.</p>
+        <div class="header-inner">
+            <nav class="top-nav" aria-label="Navegação do Portal">
+                <span class="brand-badge">POLO NORTE VIP &bull; 2026</span>
+                <span class="status-indicator" id="system-status">Aguardando Login</span>
+            </nav>
+            <h1>Entrega Especial de Feliz Natal</h1>
+            <p class="subtitle">Acesse sua credencial individual para acompanhar o trenó, jogar o desafio e abrir sua caixa em 3D.</p>
+        </div>
     </header>
 
     <main class="container">
@@ -30,8 +32,9 @@
             <h2 id="login-title">Identificação do Destinatário</h2>
             <p class="login-helper">As credenciais liberam exclusivamente em 25/12/2026 a partir das 00:00 (horário de Brasília).</p>
             <p id="schedule-status" class="schedule-status" role="note"></p>
+            <p id="countdown-readout" class="countdown-readout hidden" role="timer" aria-live="off"></p>
 
-            <form id="credential-login-form" novalidate>
+            <form id="credential-login-form" class="login-grid" novalidate>
                 <div class="input-group">
                     <label for="login-username">Usuário</label>
                     <input
@@ -59,11 +62,87 @@
                 </div>
 
                 <button type="submit" id="btn-login" class="btn-primary">
-                    Abrir Meu Pacote de Natal
+                    Chamar Trenó e Abrir Pacote
                 </button>
             </form>
 
             <div id="login-feedback" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+        </section>
+
+        <section id="sleigh-drop-section" class="glass-card sleigh-drop-section hidden" aria-labelledby="sleigh-title">
+            <div class="session-bar">
+                <span id="sleigh-user-badge" class="session-badge"></span>
+                <span class="flight-tag">ROTA DO TRENÓ &bull; AO VIVO</span>
+            </div>
+
+            <h2 id="sleigh-title">Papai Noel a Caminho com o Presente</h2>
+            <p id="sleigh-status-text" class="sleigh-status-text">Preparando decolagem sobre o telhado...</p>
+
+            <div class="sleigh-sky" id="sleigh-sky" aria-hidden="true">
+                <div class="sky-moon"></div>
+                <span class="sky-star star-1"></span>
+                <span class="sky-star star-2"></span>
+                <span class="sky-star star-3"></span>
+                <span class="sky-star star-4"></span>
+                <div class="sky-horizon"></div>
+                <div class="parcel-landing-ring" id="parcel-landing-ring"></div>
+                <div class="parcel-landing-shadow" id="parcel-landing-shadow"></div>
+
+                <div class="sleigh-rig" id="sleigh-rig">
+                    <span class="sleigh-magic-wake"></span>
+                    <span class="sleigh-spark spark-a"></span>
+                    <span class="sleigh-spark spark-b"></span>
+                    <span class="sleigh-spark spark-c"></span>
+                    <svg class="sleigh-svg" viewBox="0 0 230 96" width="230" height="96" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M 102 52 Q 134 38 164 42" stroke="#fde68a" stroke-width="2" stroke-dasharray="4 2" stroke-linecap="round"/>
+
+                        <g class="reindeer-svg-group">
+                            <path d="M 184 22 L 180 12 L 173 8 M 180 12 L 186 7 M 190 22 L 194 11 L 201 8 M 194 11 L 191 5" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <ellipse cx="174" cy="49" rx="17" ry="10" fill="#8b4513"/>
+                            <path d="M 183 45 L 192 29 L 199 32 L 190 50 Z" fill="#8b4513"/>
+                            <ellipse cx="198" cy="29" rx="9" ry="6" fill="#9a521b"/>
+                            <ellipse cx="192" cy="24" rx="4" ry="2.2" transform="rotate(-20 192 24)" fill="#6e350d"/>
+                            <circle cx="207" cy="30" r="3.2" fill="#ef4444"/>
+                            <circle cx="207" cy="30" r="6" fill="#ef4444" opacity="0.28"/>
+                            <circle cx="200" cy="27" r="1.4" fill="#090e1a"/>
+                            <path d="M 184 42 L 192 45" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+                            <path d="M 163 57 L 157 69 M 169 58 L 166 71 M 180 57 L 187 69 M 184 56 L 193 67" stroke="#6e350d" stroke-width="3" stroke-linecap="round"/>
+                        </g>
+
+                        <g class="sleigh-svg-group">
+                            <path d="M 24 46 C 16 34, 22 20, 35 20 C 48 20, 54 34, 46 46 Z" fill="#dc2626" stroke="#fde68a" stroke-width="1.5"/>
+                            <path d="M 30 21 L 40 21" stroke="#fde68a" stroke-width="3" stroke-linecap="round"/>
+
+                            <circle cx="66" cy="25" r="7.5" fill="#fed7aa"/>
+                            <path d="M 58 22 C 60 11, 74 11, 77 21 Z" fill="#ef4444"/>
+                            <rect x="57" y="20" width="21" height="4" rx="2" fill="#f8fafc"/>
+                            <circle cx="78" cy="20" r="3.4" fill="#f8fafc"/>
+                            <path d="M 60 28 C 60 35, 72 35, 72 28 C 69 31, 63 31, 60 28 Z" fill="#f8fafc"/>
+                            <path d="M 56 33 L 75 33 L 77 48 L 54 48 Z" fill="#dc2626"/>
+                            <line x1="65.5" y1="33" x2="65.5" y2="48" stroke="#fde68a" stroke-width="2"/>
+
+                            <path d="M 16 46 L 98 46 C 102 46, 104 49, 102 53 L 94 64 C 91 67, 87 68, 82 68 L 28 68 C 19 68, 14 60, 14 50 C 14 47, 15 46, 16 46 Z" fill="url(#sleighBodyGrad)" stroke="#fde68a" stroke-width="1.8"/>
+                            <path d="M 20 55 L 95 55" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <path d="M 18 76 L 98 76 C 106 76, 111 71, 110 64" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/>
+                            <path d="M 32 68 L 28 76 M 84 68 L 86 76" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                        </g>
+
+                        <defs>
+                            <linearGradient id="sleighBodyGrad" x1="14" y1="46" x2="102" y2="68" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#ef4444"/>
+                                <stop offset="55%" stop-color="#b91c1c"/>
+                                <stop offset="100%" stop-color="#7f1d1d"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <div class="dropped-gift-parcel" id="dropped-gift-parcel">
+                    <span class="parcel-bow"></span>
+                    <span class="parcel-ribbon"></span>
+                </div>
+            </div>
         </section>
 
         <section id="gift-section" class="glass-card gift-section hidden" aria-labelledby="gift-title">
@@ -91,6 +170,14 @@
                     >
                         <div class="stage-spotlight" aria-hidden="true"></div>
                         <div class="box-burst-glow" id="box-burst-glow" aria-hidden="true"></div>
+                        <div class="box-confetti-layer" id="box-confetti-layer" aria-hidden="true">
+                            <span class="confetti-piece c1">✦</span>
+                            <span class="confetti-piece c2">🎁</span>
+                            <span class="confetti-piece c3">★</span>
+                            <span class="confetti-piece c4">✨</span>
+                            <span class="confetti-piece c5">🎄</span>
+                            <span class="confetti-piece c6">✦</span>
+                        </div>
 
                         <div class="gift-3d-scene" aria-hidden="true">
                             <div class="gift-3d-cube" id="gift-3d-cube">
@@ -147,6 +234,52 @@
                     </button>
                 </div>
 
+                <div id="minigame-stage" class="minigame-stage hidden" aria-labelledby="minigame-title">
+                    <div class="minigame-header">
+                        <div>
+                            <span class="stamp">DESAFIO DO TRENÓ</span>
+                            <h3 id="minigame-title">Pegue 5 Presentes e Desvie do Carvão!</h3>
+                        </div>
+                        <div class="minigame-hud">
+                            <span id="minigame-score" class="hud-pill hud-gold">🎁 0 / 5</span>
+                            <span id="minigame-lives" class="hud-pill hud-crimson">💣 0 / 3</span>
+                        </div>
+                    </div>
+
+                    <p id="minigame-hint" class="minigame-hint">
+                        Arraste ou toque na arena, use os botões abaixo ou as setas do teclado para coletar os presentes antes de resgatar.
+                    </p>
+
+                    <div class="minigame-arena" id="minigame-arena">
+                        <div class="arena-snow-floor" aria-hidden="true"></div>
+                        <div id="minigame-entities" class="minigame-entities" aria-hidden="true"></div>
+
+                        <div id="minigame-basket" class="minigame-basket" aria-hidden="true">
+                            <span class="basket-rim"></span>
+                            <span class="basket-label">POLO NORTE</span>
+                        </div>
+
+                        <div id="minigame-overlay" class="minigame-overlay">
+                            <p id="minigame-overlay-title" class="overlay-title">Pronto para o Desafio de Natal?</p>
+                            <p id="minigame-overlay-desc" class="overlay-desc">
+                                Colete 5 presentes dourados sem encostar em 3 carvões para liberar o resgate.
+                            </p>
+                            <button type="button" id="btn-start-minigame" class="btn-primary btn-minigame-action">
+                                Iniciar Mini-Game 🎄
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="minigame-touch-controls" aria-label="Controles do cesto">
+                        <button type="button" id="btn-move-left" class="btn-secondary btn-touch-dir" aria-label="Mover cesto para a esquerda">
+                            ◀ Esquerda
+                        </button>
+                        <button type="button" id="btn-move-right" class="btn-secondary btn-touch-dir" aria-label="Mover cesto para a direita">
+                            Direita ▶
+                        </button>
+                    </div>
+                </div>
+
                 <div id="opened-gift-stage" class="opened-gift-stage hidden">
                     <div class="prize-showcase">
                         <span id="prize-badge" class="prize-badge"></span>
@@ -155,6 +288,7 @@
                         </div>
                         <h3 id="prize-title" class="prize-title"></h3>
                         <p id="prize-description" class="prize-description"></p>
+                        <p id="claim-status-note" class="claim-status-note hidden" role="status" aria-live="polite"></p>
 
                         <button type="button" id="btn-claim-prize" class="btn-claim">
                             Resgatar Presente
@@ -173,9 +307,34 @@
                                 Resgatar PIX de R$ 500,00 💸
                             </button>
                         </div>
+
+                        <div class="troll-footer-actions">
+                            <button type="button" id="btn-replay-minigame" class="btn-secondary">
+                                Jogar Mini-Game de Novo
+                            </button>
+                        </div>
                     </div>
                 </div>
             </article>
+        </section>
+
+        <section id="test-log-section" class="glass-card test-log-section" aria-labelledby="test-log-title">
+            <div class="session-bar">
+                <div>
+                    <span class="section-kicker">MODO DE TESTE</span>
+                    <h2 id="test-log-title">Log de Simulação e Eventos</h2>
+                </div>
+                <div class="log-actions">
+                    <button type="button" id="btn-toggle-sim-christmas" class="btn-secondary">
+                        Simular 25/12 00:00: OFF
+                    </button>
+                    <button type="button" id="btn-clear-log" class="btn-secondary">
+                        Limpar Log
+                    </button>
+                </div>
+            </div>
+
+            <div id="test-log-entries" class="test-log-entries" role="log" aria-live="polite"></div>
         </section>
 
         <aside class="glass-card security-notice" aria-label="Aviso de Entrega">
