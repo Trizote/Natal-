@@ -64,13 +64,8 @@
         const runawayPixButton = document.getElementById('btn-runaway-pix');
         const replayMinigameButton = document.getElementById('btn-replay-minigame');
 
-        const toggleSimChristmasButton = document.getElementById('btn-toggle-sim-christmas');
-        const clearLogButton = document.getElementById('btn-clear-log');
-        const testLogEntries = document.getElementById('test-log-entries');
-
         const CHRISTMAS_2026_START_MS = Date.parse('2026-12-25T00:00:00-03:00');
         const CHRISTMAS_2026_END_MS = Date.parse('2026-12-25T23:59:59.999-03:00');
-        const SIMULATED_CHRISTMAS_MS = Date.parse('2026-12-25T00:05:00-03:00');
         const DEVTOOLS_THRESHOLD_PX = 165;
         const GOAL_GIFTS = 5;
         const MAX_COALS = 3;
@@ -164,7 +159,6 @@
             dodgeAttempts: 0,
             lastDodgeTs: 0,
             inspectorOpen: false,
-            simulateChristmas: false,
             claimingBusy: false,
             game: {
                 running: false,
@@ -180,29 +174,6 @@
             }
         };
 
-        const appendTestLog = (message) => {
-            const now = new Date();
-            const hh = String(now.getHours()).padStart(2, '0');
-            const mm = String(now.getMinutes()).padStart(2, '0');
-            const ss = String(now.getSeconds()).padStart(2, '0');
-
-            const row = document.createElement('div');
-            row.className = 'log-row';
-
-            const timeSpan = document.createElement('span');
-            timeSpan.className = 'log-time';
-            timeSpan.textContent = `[${hh}:${mm}:${ss}]`;
-
-            const textSpan = document.createElement('span');
-            textSpan.className = 'log-text';
-            textSpan.textContent = message;
-
-            row.appendChild(timeSpan);
-            row.appendChild(textSpan);
-            testLogEntries.appendChild(row);
-            testLogEntries.scrollTop = testLogEntries.scrollHeight;
-        };
-
         const registerTimer = (callback, delayMs) => {
             const id = setTimeout(() => {
                 sessionState.timers.delete(id);
@@ -215,10 +186,6 @@
         const clearAllTimers = () => {
             sessionState.timers.forEach((id) => clearTimeout(id));
             sessionState.timers.clear();
-        };
-
-        const getEffectiveNowMs = () => {
-            return sessionState.simulateChristmas ? SIMULATED_CHRISTMAS_MS : Date.now();
         };
 
         const formatCountdown = (remainingMs) => {
@@ -238,13 +205,6 @@
 
         const syncInspectorGuardUi = () => {
             const detected = isDevToolsProbablyOpen();
-            if (detected !== sessionState.inspectorOpen) {
-                appendTestLog(
-                    detected
-                        ? 'Radar F12 ativado: janela de inspeção detectada.'
-                        : 'Radar F12 normalizado.'
-                );
-            }
             sessionState.inspectorOpen = detected;
 
             if (detected) {
@@ -258,7 +218,7 @@
             return detected;
         };
 
-        const getChristmasWindowStatus = (nowMs = getEffectiveNowMs()) => {
+        const getChristmasWindowStatus = (nowMs = Date.now()) => {
             if (nowMs < CHRISTMAS_2026_START_MS) {
                 return {
                     active: false,
@@ -281,9 +241,7 @@
                 active: true,
                 beforeStart: false,
                 remainingMs: 0,
-                reason: sessionState.simulateChristmas
-                    ? 'Simulação ativa: 25/12/2026 às 00:05 (acesso liberado para teste).'
-                    : 'Credenciais ativas: hoje é 25/12/2026!'
+                reason: 'Credenciais ativas: hoje é 25/12/2026!'
             };
         };
 
@@ -292,24 +250,15 @@
             scheduleStatus.textContent = status.reason;
             scheduleStatus.className = `schedule-status ${status.active ? 'schedule-open' : 'schedule-locked'}`;
 
-            if (!status.active && status.beforeStart && !sessionState.simulateChristmas) {
+            if (!status.active && status.beforeStart) {
                 countdownReadout.textContent = `Contagem até 25/12/2026 00:00: ${formatCountdown(status.remainingMs)}`;
                 countdownReadout.classList.remove('hidden');
             } else {
                 countdownReadout.classList.add('hidden');
             }
 
-            toggleSimChristmasButton.textContent = sessionState.simulateChristmas
-                ? 'Simular 25/12 00:00: ON'
-                : 'Simular 25/12 00:00: OFF';
-            toggleSimChristmasButton.classList.toggle('is-active-sim', sessionState.simulateChristmas);
-
             if (!sessionState.profile) {
-                if (sessionState.simulateChristmas) {
-                    systemStatus.textContent = 'Simulação 25/12 Ativa';
-                } else {
-                    systemStatus.textContent = status.active ? 'Natal Ativo' : 'Bloqueado até 25/12 00:00';
-                }
+                systemStatus.textContent = status.active ? 'Natal Ativo' : 'Bloqueado até 25/12 00:00';
             }
 
             return status.active;
@@ -419,13 +368,11 @@
 
             minigameStage.classList.add('hidden');
             openedGiftStage.classList.remove('hidden');
-            appendTestLog(`Mini-game concluído por ${profile.displayName} — presente liberado para resgate.`);
         };
 
         const handleMinigameLoss = () => {
             stopMinigameLoop();
             clearArenaItems();
-            appendTestLog('Mini-game perdeu: 3 carvões atingiram o cesto.');
             prepareMinigameStage(
                 'Opa! 3 Carvões Caíram no Cesto 💣',
                 'Os duendes bagunceiros acertaram o cesto! Tente novamente para liberar o resgate do presente.',
@@ -554,7 +501,6 @@
             updateBasketVisual();
 
             minigameOverlay.classList.add('hidden');
-            appendTestLog(`Mini-game iniciado por ${sessionState.profile.displayName}.`);
 
             spawnFallingEntity();
             sessionState.game.spawnTimerId = setInterval(spawnFallingEntity, 780);
@@ -625,8 +571,6 @@
             giftSection.classList.add('hidden');
             sleighDropSection.classList.remove('hidden');
 
-            appendTestLog(`Trenó do Papai Noel iniciado para ${profile.displayName}.`);
-
             requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
                     sleighRig.classList.add('is-flying');
@@ -638,7 +582,6 @@
                 droppedGiftParcel.classList.add('is-dropping');
                 parcelLandingShadow.classList.add('is-visible');
                 parcelLandingRing.classList.add('is-visible');
-                appendTestLog(`Presente solto na rota de ${profile.displayName}.`);
             }, 2450);
 
             registerTimer(() => {
@@ -649,7 +592,6 @@
                 sleighDropSection.classList.add('hidden');
                 resetSleighVisuals();
                 giftSection.classList.remove('hidden');
-                appendTestLog(`Caixa 3D liberada para ${profile.displayName}.`);
             }, 5250);
         };
 
@@ -658,7 +600,6 @@
 
             try {
                 if (syncInspectorGuardUi()) {
-                    appendTestLog('Login bloqueado: F12 aberto.');
                     throw new Error('Feche o F12 antes de tentar fazer login.');
                 }
 
@@ -666,7 +607,6 @@
                 refreshScheduleUi();
 
                 if (!windowStatus.active) {
-                    appendTestLog('Login bloqueado: antes de 25/12/2026 00:00.');
                     throw new Error(windowStatus.reason);
                 }
 
@@ -678,17 +618,14 @@
                 }
 
                 if (!GIFT_PROFILES.has(username)) {
-                    appendTestLog(`Login falhou: usuário "${username}" não encontrado.`);
                     throw new Error('Credencial não encontrada. Use o login de Lucy ou Giovanne.');
                 }
 
                 const profile = GIFT_PROFILES.get(username);
                 if (password !== profile.password) {
-                    appendTestLog(`Login falhou: senha incorreta para "${username}".`);
                     throw new Error('Senha incorreta para esta credencial.');
                 }
 
-                appendTestLog(`Credencial validada para ${profile.displayName}.`);
                 loginButton.disabled = true;
                 await runUnwrapSequence(profile.loadingSteps);
 
@@ -721,7 +658,6 @@
                 openBoxButton.disabled = true;
                 openBoxButton.classList.add('is-opening');
                 giftCtaLabel.textContent = 'Desamarrando o laço dourado...';
-                appendTestLog(`Caixa 3D aberta por ${sessionState.profile.displayName}.`);
 
                 registerTimer(() => {
                     closedGiftStage.classList.add('hidden');
@@ -771,7 +707,6 @@
 
                     claimPrizeButton.textContent = 'Resgate Trolado 🎁';
                     sessionState.claimingBusy = false;
-                    appendTestLog(`Trolagem de resgate disparada para ${sessionState.profile.displayName}.`);
                 }, 420);
             } catch (error) {
                 sessionState.claimingBusy = false;
@@ -814,7 +749,6 @@
             const taunt = taunts[(sessionState.dodgeAttempts - 1) % taunts.length];
             const fakeVal = PIX_FAKE_VALUES[sessionState.dodgeAttempts % PIX_FAKE_VALUES.length];
             runawayPixButton.textContent = `${fakeVal} — ${taunt}`;
-            appendTestLog(`Botão PIX fugiu (${sessionState.dodgeAttempts}ª tentativa).`);
         };
 
         const handleReplayMinigame = () => {
@@ -829,7 +763,6 @@
                 'Pegue 5 presentes novamente sem encostar em 3 carvões!',
                 'Jogar Agora 🎁'
             );
-            appendTestLog(`Revanche do mini-game aberta para ${sessionState.profile.displayName}.`);
         };
 
         const handleLogout = () => {
@@ -837,7 +770,6 @@
             stopMinigameLoop();
             clearArenaItems();
 
-            const previousName = sessionState.profile ? sessionState.profile.displayName : 'usuário';
             sessionState.profile = null;
             sessionState.dodgeAttempts = 0;
             usernameInput.value = '';
@@ -850,22 +782,6 @@
             loginFeedback.textContent = '';
             loginFeedback.className = 'feedback-banner hidden';
             refreshScheduleUi();
-            appendTestLog(`Sessão encerrada (${previousName}).`);
-        };
-
-        const handleToggleSimulation = () => {
-            sessionState.simulateChristmas = !sessionState.simulateChristmas;
-            refreshScheduleUi();
-            appendTestLog(
-                sessionState.simulateChristmas
-                    ? 'Simulação de 25/12/2026 00:05 ATIVADA — login liberado para teste.'
-                    : 'Simulação de 25/12/2026 DESATIVADA — voltando ao relógio real.'
-            );
-        };
-
-        const handleClearLog = () => {
-            testLogEntries.replaceChildren();
-            appendTestLog('Log limpo.');
         };
 
         const updateBasketFromClientX = (clientX) => {
@@ -883,7 +799,6 @@
 
         refreshScheduleUi();
         syncInspectorGuardUi();
-        appendTestLog('Sistema de teste iniciado.');
         setInterval(refreshScheduleUi, 1000);
 
         window.addEventListener('resize', () => {
@@ -949,8 +864,6 @@
 
         startMinigameButton.addEventListener('click', startMinigame);
         replayMinigameButton.addEventListener('click', handleReplayMinigame);
-        toggleSimChristmasButton.addEventListener('click', handleToggleSimulation);
-        clearLogButton.addEventListener('click', handleClearLog);
         loginForm.addEventListener('submit', handleLoginSubmit);
         openBoxButton.addEventListener('click', handleOpenGiftBox);
         claimPrizeButton.addEventListener('click', handleClaimTroll);
