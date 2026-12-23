@@ -9,6 +9,9 @@
         const devtoolsGuardBanner = document.getElementById('devtools-guard-banner');
         const devtoolsGuardText = document.getElementById('devtools-guard-text');
 
+        const expiredSection = document.getElementById('expired-section');
+        const expiredMessage = document.getElementById('expired-message');
+
         const loginSection = document.getElementById('login-section');
         const scheduleStatus = document.getElementById('schedule-status');
         const countdownReadout = document.getElementById('countdown-readout');
@@ -160,6 +163,7 @@
             lastDodgeTs: 0,
             inspectorOpen: false,
             claimingBusy: false,
+            expiredLocked: false,
             game: {
                 running: false,
                 rafId: null,
@@ -223,6 +227,7 @@
                 return {
                     active: false,
                     beforeStart: true,
+                    expired: false,
                     remainingMs: CHRISTMAS_2026_START_MS - nowMs,
                     reason: 'As credenciais só ficam ativas em 25/12/2026 a partir da meia-noite (00:00).'
                 };
@@ -232,21 +237,98 @@
                 return {
                     active: false,
                     beforeStart: false,
+                    expired: true,
                     remainingMs: 0,
-                    reason: 'A janela de ativação do dia 25/12/2026 já foi encerrada.'
+                    reason: 'Virou para o dia 26/12/2026: o site expirou e o presente foi perdido.'
                 };
             }
 
             return {
                 active: true,
                 beforeStart: false,
+                expired: false,
                 remainingMs: 0,
                 reason: 'Credenciais ativas: hoje é 25/12/2026!'
             };
         };
 
+        const stopMinigameLoop = () => {
+            sessionState.game.running = false;
+            if (sessionState.game.rafId !== null) {
+                cancelAnimationFrame(sessionState.game.rafId);
+                sessionState.game.rafId = null;
+            }
+            if (sessionState.game.spawnTimerId !== null) {
+                clearInterval(sessionState.game.spawnTimerId);
+                sessionState.game.spawnTimerId = null;
+            }
+            sessionState.game.keys.left = false;
+            sessionState.game.keys.right = false;
+            sessionState.game.touchDir = 0;
+        };
+
+        const clearArenaItems = () => {
+            sessionState.game.items.forEach((item) => {
+                if (item.el && item.el.parentNode) {
+                    item.el.parentNode.removeChild(item.el);
+                }
+            });
+            sessionState.game.items = [];
+            minigameEntities.replaceChildren();
+        };
+
+        const wipeClientStorage = () => {
+            try {
+                window.localStorage.clear();
+            } catch (_) {
+                // Ignora bloqueio de storage no navegador
+            }
+            try {
+                window.sessionStorage.clear();
+            } catch (_) {
+                // Ignora bloqueio de storage no navegador
+            }
+        };
+
+        const activateExpiredLockdown = () => {
+            clearAllTimers();
+            stopMinigameLoop();
+            clearArenaItems();
+            wipeClientStorage();
+
+            const who = sessionState.profile ? `${sessionState.profile.displayName}, ` : '';
+            sessionState.profile = null;
+            sessionState.dodgeAttempts = 0;
+            sessionState.claimingBusy = false;
+
+            loginSection.classList.add('hidden');
+            sleighDropSection.classList.add('hidden');
+            giftSection.classList.add('hidden');
+            countdownReadout.classList.add('hidden');
+
+            expiredMessage.textContent =
+                `Virou do dia 25 para o dia 26 de dezembro de 2026 e ${who}o trenó já foi embora! O Papai Noel achou que ninguém ia aparecer, recolheu tudo, os hamsters comeram as sobras e o seu presente foi oficialmente perdido na neve.`;
+            expiredSection.classList.remove('hidden');
+
+            systemStatus.textContent = 'Expirado em 26/12';
+            scheduleStatus.textContent = 'A janela do dia 25/12/2026 encerrou à meia-noite.';
+            scheduleStatus.className = 'schedule-status schedule-locked';
+        };
+
         const refreshScheduleUi = () => {
             const status = getChristmasWindowStatus();
+
+            if (status.expired) {
+                if (!sessionState.expiredLocked) {
+                    sessionState.expiredLocked = true;
+                    activateExpiredLockdown();
+                }
+                return false;
+            }
+
+            sessionState.expiredLocked = false;
+            expiredSection.classList.add('hidden');
+
             scheduleStatus.textContent = status.reason;
             scheduleStatus.className = `schedule-status ${status.active ? 'schedule-open' : 'schedule-locked'}`;
 
@@ -290,31 +372,6 @@
             runawayPixButton.style.left = '0px';
             runawayPixButton.style.top = '0px';
             runawayPixButton.textContent = `Resgatar PIX de ${PIX_FAKE_VALUES[0]}`;
-        };
-
-        const stopMinigameLoop = () => {
-            sessionState.game.running = false;
-            if (sessionState.game.rafId !== null) {
-                cancelAnimationFrame(sessionState.game.rafId);
-                sessionState.game.rafId = null;
-            }
-            if (sessionState.game.spawnTimerId !== null) {
-                clearInterval(sessionState.game.spawnTimerId);
-                sessionState.game.spawnTimerId = null;
-            }
-            sessionState.game.keys.left = false;
-            sessionState.game.keys.right = false;
-            sessionState.game.touchDir = 0;
-        };
-
-        const clearArenaItems = () => {
-            sessionState.game.items.forEach((item) => {
-                if (item.el && item.el.parentNode) {
-                    item.el.parentNode.removeChild(item.el);
-                }
-            });
-            sessionState.game.items = [];
-            minigameEntities.replaceChildren();
         };
 
         const updateBasketVisual = () => {
@@ -482,6 +539,10 @@
         };
 
         const startMinigame = () => {
+            if (!getChristmasWindowStatus().active) {
+                refreshScheduleUi();
+                return;
+            }
             if (!sessionState.profile) {
                 return;
             }
@@ -648,6 +709,7 @@
                 }
 
                 if (!getChristmasWindowStatus().active) {
+                    refreshScheduleUi();
                     throw new Error('A janela de 25/12/2026 já encerrou.');
                 }
 
@@ -676,6 +738,11 @@
 
         const handleClaimTroll = () => {
             try {
+                if (!getChristmasWindowStatus().active) {
+                    refreshScheduleUi();
+                    return;
+                }
+
                 if (!sessionState.profile) {
                     throw new Error('Sessão expirada. Entre novamente.');
                 }
@@ -721,7 +788,8 @@
                 event.preventDefault();
             }
 
-            if (!sessionState.profile) {
+            if (!sessionState.profile || !getChristmasWindowStatus().active) {
+                refreshScheduleUi();
                 return;
             }
 
@@ -752,6 +820,10 @@
         };
 
         const handleReplayMinigame = () => {
+            if (!getChristmasWindowStatus().active) {
+                refreshScheduleUi();
+                return;
+            }
             if (!sessionState.profile) {
                 return;
             }
@@ -778,9 +850,11 @@
             resetSleighVisuals();
             sleighDropSection.classList.add('hidden');
             giftSection.classList.add('hidden');
-            loginSection.classList.remove('hidden');
             loginFeedback.textContent = '';
             loginFeedback.className = 'feedback-banner hidden';
+            if (getChristmasWindowStatus().active || getChristmasWindowStatus().beforeStart) {
+                loginSection.classList.remove('hidden');
+            }
             refreshScheduleUi();
         };
 
