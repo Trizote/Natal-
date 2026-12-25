@@ -6,8 +6,6 @@
 (() => {
     document.addEventListener('DOMContentLoaded', () => {
         const systemStatus = document.getElementById('system-status');
-        const devtoolsGuardBanner = document.getElementById('devtools-guard-banner');
-        const devtoolsGuardText = document.getElementById('devtools-guard-text');
 
         const expiredSection = document.getElementById('expired-section');
         const expiredMessage = document.getElementById('expired-message');
@@ -69,7 +67,8 @@
 
         const CHRISTMAS_2026_START_MS = Date.parse('2026-12-25T00:00:00-03:00');
         const CHRISTMAS_2026_END_MS = Date.parse('2026-12-25T23:59:59.999-03:00');
-        const DEVTOOLS_THRESHOLD_PX = 165;
+        const SIMULATED_CHRISTMAS_MS = Date.parse('2026-12-25T00:05:00-03:00');
+        const SIMULATED_EXPIRED_MS = Date.parse('2026-12-26T00:05:00-03:00');
         const GOAL_GIFTS = 5;
         const MAX_COALS = 3;
 
@@ -161,7 +160,6 @@
             timers: new Set(),
             dodgeAttempts: 0,
             lastDodgeTs: 0,
-            inspectorOpen: false,
             claimingBusy: false,
             expiredLocked: false,
             game: {
@@ -192,6 +190,19 @@
             sessionState.timers.clear();
         };
 
+        const getEffectiveNowMs = () => {
+            const params = new URLSearchParams(window.location.search);
+            const testDay = params.get('testDay');
+
+            if (testDay === '25') {
+                return SIMULATED_CHRISTMAS_MS;
+            }
+            if (testDay === '26') {
+                return SIMULATED_EXPIRED_MS;
+            }
+            return Date.now();
+        };
+
         const formatCountdown = (remainingMs) => {
             const totalSeconds = Math.max(0, Math.floor(remainingMs / 1000));
             const days = Math.floor(totalSeconds / 86400);
@@ -201,28 +212,7 @@
             return `${days}d ${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
         };
 
-        const isDevToolsProbablyOpen = () => {
-            const widthGap = Math.abs(window.outerWidth - window.innerWidth);
-            const heightGap = Math.abs(window.outerHeight - window.innerHeight);
-            return widthGap > DEVTOOLS_THRESHOLD_PX || heightGap > DEVTOOLS_THRESHOLD_PX;
-        };
-
-        const syncInspectorGuardUi = () => {
-            const detected = isDevToolsProbablyOpen();
-            sessionState.inspectorOpen = detected;
-
-            if (detected) {
-                devtoolsGuardText.textContent =
-                    'Tentativa de espiar no F12 detectada! Feche o painel de desenvolvedor para liberar as ações da caixa de Natal.';
-                devtoolsGuardBanner.classList.remove('hidden');
-            } else {
-                devtoolsGuardBanner.classList.add('hidden');
-            }
-
-            return detected;
-        };
-
-        const getChristmasWindowStatus = (nowMs = Date.now()) => {
+        const getChristmasWindowStatus = (nowMs = getEffectiveNowMs()) => {
             if (nowMs < CHRISTMAS_2026_START_MS) {
                 return {
                     active: false,
@@ -546,10 +536,6 @@
             if (!sessionState.profile) {
                 return;
             }
-            if (syncInspectorGuardUi()) {
-                showFeedback(loginFeedback, 'Feche o F12 para jogar o mini-game.', 'error');
-                return;
-            }
 
             stopMinigameLoop();
             clearArenaItems();
@@ -660,10 +646,6 @@
             event.preventDefault();
 
             try {
-                if (syncInspectorGuardUi()) {
-                    throw new Error('Feche o F12 antes de tentar fazer login.');
-                }
-
                 const windowStatus = getChristmasWindowStatus();
                 refreshScheduleUi();
 
@@ -713,10 +695,6 @@
                     throw new Error('A janela de 25/12/2026 já encerrou.');
                 }
 
-                if (syncInspectorGuardUi()) {
-                    throw new Error('Feche o F12 para abrir a caixa de presente.');
-                }
-
                 openBoxButton.disabled = true;
                 openBoxButton.classList.add('is-opening');
                 giftCtaLabel.textContent = 'Desamarrando o laço dourado...';
@@ -745,10 +723,6 @@
 
                 if (!sessionState.profile) {
                     throw new Error('Sessão expirada. Entre novamente.');
-                }
-
-                if (syncInspectorGuardUi()) {
-                    throw new Error('Feche o F12 para resgatar.');
                 }
 
                 if (sessionState.claimingBusy || claimPrizeButton.disabled) {
@@ -872,11 +846,9 @@
         };
 
         refreshScheduleUi();
-        syncInspectorGuardUi();
         setInterval(refreshScheduleUi, 1000);
 
         window.addEventListener('resize', () => {
-            syncInspectorGuardUi();
             updateBasketVisual();
         });
 
